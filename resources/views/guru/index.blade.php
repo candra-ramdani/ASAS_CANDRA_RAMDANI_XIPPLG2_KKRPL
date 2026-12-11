@@ -51,13 +51,8 @@
 
         <a class="navbar-brand fw-bold d-flex align-items-center"
            href="{{ route('dashboard') }}">
-
             <img src="{{ asset('images/logo-pplg.png') }}"
-                 width="45"
-                 height="45"
-                 class="me-2"
-                 alt="Logo PPLG">
-
+                 width="45" height="45" class="me-2" alt="Logo PPLG">
             Jurusan PPLG
         </a>
 
@@ -70,36 +65,30 @@
 
             <ul class="navbar-nav ms-auto">
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ route('dashboard') }}">
-                        Dashboard
-                    </a>
+                    <a class="nav-link" href="{{ route('dashboard') }}">Dashboard</a>
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link active fw-bold" href="{{ route('guru.index') }}">
-                        Data Guru
-                    </a>
+                    <a class="nav-link active fw-bold" href="{{ route('guru.index') }}">Data Guru</a>
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ route('about') }}">
-                        About
-                    </a>
+                    <a class="nav-link" href="{{ route('about') }}">About</a>
                 </li>
             </ul>
 
-            @auth
+            @if(auth()->check() && auth()->user()->role === 'admin')
                 <form action="{{ route('logout') }}" method="POST" class="ms-lg-3">
                     @csrf
                     <button type="submit" class="btn btn-light btn-sm">
-                        Logout
+                        Logout Admin
                     </button>
                 </form>
             @else
                 <a href="{{ route('login') }}" class="btn btn-light btn-sm ms-lg-3">
                     Login Admin
                 </a>
-            @endauth
+            @endif
 
         </div>
     </div>
@@ -114,6 +103,18 @@
 
     <div class="kotak-tabel shadow-sm">
 
+        @if(session('success'))
+            <div class="alert alert-success">
+                {{ session('success') }}
+            </div>
+        @endif
+
+        @if(auth()->check() && auth()->user()->role === 'admin')
+            <a href="{{ route('guru.create') }}" class="btn btn-success mb-3">
+                + Tambah Guru
+            </a>
+        @endif
+
         <div class="table-responsive">
 
             <table class="table table-bordered table-striped table-hover align-middle text-center">
@@ -127,48 +128,69 @@
                         <th>Mata Pelajaran</th>
                         <th>Jenis Kelamin</th>
                         <th>Alamat</th>
+
+                        @if(auth()->check() && auth()->user()->role === 'admin')
+                            <th>Aksi</th>
+                        @endif
                     </tr>
                 </thead>
 
                 <tbody>
-
                     @forelse ($guru as $item)
                         <tr>
                             <td>{{ $loop->iteration }}</td>
-
                             <td>{{ $item->nip }}</td>
 
                             <td>
-                                <img
-                                    src="{{ asset('images/' . $item->foto) }}"
-                                    class="foto-guru"
-                                    alt="Foto {{ $item->nama_guru }}"
-                                >
-                            </td>
-
-                            <td>{{ $item->nama_guru }}</td>
-
-                            <td>{{ $item->mapel?->nama_mapel ?? '-' }}</td>
-
-                            <td>
-                                @if ($item->jenis_kelamin == 'L')
-                                    Laki-laki
+                                @if($item->foto)
+                                    <img
+                                        src="{{ asset('images/guru.jpg') }}"
+                                        class="foto-guru"
+                                        alt="Foto {{ $item->nama_guru }}"
+                                    >
                                 @else
-                                    Perempuan
+                                    -
                                 @endif
                             </td>
 
+                            <td>{{ $item->nama_guru }}</td>
+                            <td>{{ $item->mapel?->nama_mapel ?? '-' }}</td>
+
+                            <td>
+                                {{ $item->jenis_kelamin == 'L' ? 'Laki-laki' : 'Perempuan' }}
+                            </td>
+
                             <td>{{ $item->alamat }}</td>
+
+                            @if(auth()->check() && auth()->user()->role === 'admin')
+                                <td>
+                                    <a href="{{ route('guru.edit', $item->id_guru) }}"
+                                       class="btn btn-warning btn-sm mb-1">
+                                        Edit
+                                    </a>
+
+                                    <form action="{{ route('guru.destroy', $item->id_guru) }}"
+                                          method="POST"
+                                          class="d-inline"
+                                          onsubmit="return confirm('Yakin ingin menghapus data guru ini?')">
+                                        @csrf
+                                        @method('DELETE')
+
+                                        <button type="submit" class="btn btn-danger btn-sm">
+                                            Hapus
+                                        </button>
+                                    </form>
+                                </td>
+                            @endif
                         </tr>
 
                     @empty
                         <tr>
-                            <td colspan="7">
+                            <td colspan="{{ auth()->check() && auth()->user()->role === 'admin' ? 8 : 7 }}">
                                 Belum ada data guru.
                             </td>
                         </tr>
                     @endforelse
-
                 </tbody>
 
             </table>
@@ -180,7 +202,6 @@
         </a>
 
     </div>
-
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

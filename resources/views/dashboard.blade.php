@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -54,7 +53,7 @@
             color: #000000 !important;
         }
 
-        /* Gambar laptop */
+        /* Gambar laptop utama */
         .gambar-laptop {
             width: 100%;
             max-width: 480px;
@@ -64,6 +63,40 @@
 
         .btn-success {
             background-color: #198754;
+        }
+
+        /* BAGIAN FASILITAS */
+        .fasilitas {
+            background-color: #e4f4e9;
+            padding: 40px 25px;
+            border-radius: 20px;
+            margin-top: 40px;
+            margin-bottom: 40px;
+        }
+
+        .kartu-fasilitas {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            height: 100%;
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        .kartu-fasilitas:hover {
+            transform: translateY(-5px);
+        }
+
+        .kartu-fasilitas img {
+            width: 100%;
+            height: 180px;
+            object-fit: contain;
+            margin-bottom: 15px;
+        }
+
+        .kartu-fasilitas h5 {
+            color: #198754;
+            font-weight: bold;
         }
     </style>
 </head>
@@ -169,6 +202,72 @@
 
         </div>
 
+    </div>
+
+    <!-- BAGIAN FASILITAS -->
+    <div class="fasilitas shadow-sm">
+
+        <div class="text-center mb-4">
+            <h2 class="fw-bold text-success">Fasilitas Jurusan PPLG</h2>
+            <p class="text-dark">
+                Berbagai perangkat pendukung pembelajaran dan praktik siswa.
+            </p>
+        </div>
+
+        <div class="row g-4">
+
+            <!-- FASILITAS LAPTOP -->
+            <div class="col-md-4">
+                <div class="kartu-fasilitas shadow-sm">
+
+                    <img src="{{ asset('images/laptop1.jpg') }}"
+                         alt="Laptop">
+
+                    <h5>Laptop</h5>
+
+                    <p>
+                        Digunakan untuk kegiatan pemrograman,
+                        desain, dan pengembangan aplikasi.
+                    </p>
+
+                </div>
+            </div>
+
+            <!-- FASILITAS KOMPUTER -->
+            <div class="col-md-4">
+                <div class="kartu-fasilitas shadow-sm">
+
+                    <img src="{{ asset('images/komputer.jpg') }}"
+                         alt="Komputer">
+
+                    <h5>Komputer</h5>
+
+                    <p>
+                        Digunakan untuk praktik coding,
+                        pengolahan data, dan pembelajaran teknologi.
+                    </p>
+
+                </div>
+            </div>
+
+            <!-- FASILITAS CHROMEBOOK -->
+            <div class="col-md-4">
+                <div class="kartu-fasilitas shadow-sm">
+
+                    <img src="{{ asset('images/chromebook.jpg') }}"
+                         alt="Chromebook">
+
+                    <h5>Chromebook</h5>
+
+                    <p>
+                        Mendukung pembelajaran digital,
+                        akses internet, dan kegiatan belajar siswa.
+                    </p>
+
+                </div>
+            </div>
+
+        </div>
     </div>
 
 </div>

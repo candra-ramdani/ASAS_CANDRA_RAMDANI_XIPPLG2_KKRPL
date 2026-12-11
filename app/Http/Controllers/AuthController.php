@@ -7,13 +7,17 @@ use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
-    // Menampilkan halaman login
+    // Menampilkan halaman login admin
     public function showLoginForm()
     {
+        if (Auth::check()) {
+            return redirect()->route('dashboard');
+        }
+
         return view('auth.login');
     }
 
-    // Memproses login
+    // Memproses login admin
     public function login(Request $request)
     {
         $credentials = $request->validate([
@@ -24,6 +28,18 @@ class AuthController extends Controller
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
 
+            // Pastikan hanya akun admin yang bisa login
+            if (Auth::user()->role !== 'admin') {
+                Auth::logout();
+
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return back()->withErrors([
+                    'email' => 'Akun ini bukan akun admin!',
+                ])->onlyInput('email');
+            }
+
             return redirect()->route('dashboard');
         }
 
@@ -32,7 +48,7 @@ class AuthController extends Controller
         ])->onlyInput('email');
     }
 
-    // Logout
+    // Logout admin
     public function logout(Request $request)
     {
         Auth::logout();
@@ -40,6 +56,6 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/login');
+        return redirect()->route('home');
     }
 }
