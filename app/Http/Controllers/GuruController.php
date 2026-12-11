@@ -9,7 +9,7 @@ use Illuminate\Support\Str;
 
 class GuruController extends Controller
 {
-    // Menampilkan data guru untuk semua pengunjung
+    // Menampilkan data guru
     public function index()
     {
         $guru = Guru::with('mapel')->get();
@@ -20,9 +20,7 @@ class GuruController extends Controller
     // Form tambah guru
     public function create()
     {
-        $mapel = Mapel::all();
-
-        return view('guru.create', compact('mapel'));
+        return view('guru.create');
     }
 
     // Menyimpan guru baru
@@ -32,25 +30,33 @@ class GuruController extends Controller
             'nip' => 'required|max:30',
             'foto' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
             'nama_guru' => 'required|max:100',
-            'id_mapel' => 'required|exists:tbl_mapel,id_mapel',
+            'nama_mapel' => 'required|string|max:100',
             'jenis_kelamin' => 'required|in:L,P',
             'alamat' => 'required',
         ]);
 
+        // Mencari atau membuat mata pelajaran baru
+        $mapel = Mapel::firstOrCreate([
+            'nama_mapel' => trim($request->nama_mapel)
+        ]);
+
+        // Upload foto
         $namaFoto = null;
 
         if ($request->hasFile('foto')) {
             $file = $request->file('foto');
+
             $namaFoto = time() . Str::random(6) . '.' . $file->extension();
 
             $file->move(public_path('images'), $namaFoto);
         }
 
+        // Menyimpan data guru
         Guru::create([
             'nip' => $request->nip,
             'foto' => $namaFoto,
             'nama_guru' => $request->nama_guru,
-            'id_mapel' => $request->id_mapel,
+            'id_mapel' => $mapel->id_mapel,
             'jenis_kelamin' => $request->jenis_kelamin,
             'alamat' => $request->alamat,
         ]);
@@ -62,64 +68,8 @@ class GuruController extends Controller
     // Form edit guru
     public function edit(string $id)
     {
-        $guru = Guru::findOrFail($id);
-        $mapel = Mapel::all();
+        $guru = Guru::with('mapel')->findOrFail($id);
 
-        return view('guru.edit', compact('guru', 'mapel'));
-    }
-
-    // Memperbarui data guru
-    public function update(Request $request, string $id)
-    {
-        $guru = Guru::findOrFail($id);
-
-        $request->validate([
-            'nip' => 'required|max:30',
-            'foto' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
-            'nama_guru' => 'required|max:100',
-            'id_mapel' => 'required|exists:tbl_mapel,id_mapel',
-            'jenis_kelamin' => 'required|in:L,P',
-            'alamat' => 'required',
-        ]);
-
-        $namaFoto = $guru->foto;
-
-        if ($request->hasFile('foto')) {
-            $file = $request->file('foto');
-            $namaFoto = time() . Str::random(6) . '.' . $file->extension();
-
-            $file->move(public_path('images'), $namaFoto);
-
-            if ($guru->foto && file_exists(public_path('images/' . $guru->foto))) {
-                unlink(public_path('images/' . $guru->foto));
-            }
-        }
-
-        $guru->update([
-            'nip' => $request->nip,
-            'foto' => $namaFoto,
-            'nama_guru' => $request->nama_guru,
-            'id_mapel' => $request->id_mapel,
-            'jenis_kelamin' => $request->jenis_kelamin,
-            'alamat' => $request->alamat,
-        ]);
-
-        return redirect()->route('guru.index')
-            ->with('success', 'Data guru berhasil diperbarui!');
-    }
-
-    // Menghapus data guru
-    public function destroy(string $id)
-    {
-        $guru = Guru::findOrFail($id);
-
-        if ($guru->foto && file_exists(public_path('images/' . $guru->foto))) {
-            unlink(public_path('images/' . $guru->foto));
-        }
-
-        $guru->delete();
-
-        return redirect()->route('guru.index')
-            ->with('success', 'Data guru berhasil dihapus!');
+        return view('guru.edit', compact('guru'));
     }
 }
